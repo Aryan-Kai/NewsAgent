@@ -10,6 +10,8 @@ from datetime import datetime,timezone
 from email.utils import parsedate_to_datetime
 from config import FIRECRAWL_API_KEY,TARGET_SITES
 
+from tracking import (get_last_run_time,filter_new_articles)
+
 fc = Firecrawl(api_key=FIRECRAWL_API_KEY)
 
 HEADERS = {
@@ -291,18 +293,34 @@ def discover_all():
 
     for article in all_articles:
         url = article["url"]
-        if url not in unique or article["published"]:
+        existing = unique.get(url)
+
+        if existing is None or (not existing.get("published_date") and article.get("published_date")):
             unique[url] = article
 
     return list(unique.values())
 
 if __name__ == "__main__":
+    run_started_at = datetime.now(timezone.utc)
     articles = discover_all()
 
-    dated = sum(bool(a["published_date"]) for a in articles)
-    unknown = len(articles) - dated
+    last_run = get_last_run_time()
+    new_articles = filter_new_articles(articles,last_run)
 
-    print("\n--- Discovery Summary ---")
-    print(f"Total URLs: {len(articles)}")
-    print(f"Published dates available: {dated}")
-    print(f"Unknown publication dates: {unknown}")
+    # dated = sum(bool(a["published_date"]) for a in articles)
+    # unknown = len(articles) - dated
+
+    print("\n--- New Articles ---")
+    print(f"Previously checked: {last_run}")
+    print(f"Discovered: {len(articles)}")
+    print(f"New articles: {len(new_articles)}")
+
+    for article in new_articles:
+        print(article["title"])
+        print(article["published_date"])
+        print(article["url"])
+
+    # print("\n--- Discovery Summary ---")
+    # print(f"Total URLs: {len(articles)}")
+    # print(f"Published dates available: {dated}")
+    # print(f"Unknown publication dates: {unknown}")
