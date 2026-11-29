@@ -1,0 +1,52 @@
+name : Newsletter Agent
+
+on:
+  workflow_dispatch:
+
+  schedule:
+    - cron: "0 9 * * *"
+      timezone: "Asia/Kolkata"
+
+  
+permissions:
+  contents: write
+
+
+jobs:
+  newsletter:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+        
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run newsletter
+        env:
+          GEMINI_API_KEY: ${{secrets.GEMINI_API_KEY}}
+          FIRECRAWL_API_KEY: ${{secrets.FIRECRAWL_API_KEY}}
+          RESEND_API_KEY: ${{secrets.RESEND_API_KEY}}
+          MY_EMAIL: ${{secrets.MY_EMAIL}}
+          SENDER_EMAIL: ${{secrets.SENDER_EMAIL}}
+        run: python main.py
+
+      - name: Persist last_run.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -f last_run.json
+
+          if git diff --cached --quiet; then
+            echo "No tracker changes."
+          else
+            git commit -m "Update newsletter tracker"
+            git push
+          fi
