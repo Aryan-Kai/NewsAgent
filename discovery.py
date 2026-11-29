@@ -162,7 +162,8 @@ def discover_rss(site):
                     "title":title,
                     "url":link,
                     "published_date":published_date,
-                    "source":site["name"]
+                    "source":site["name"],
+                    "summary":entry.get("summary","")
                 })
         except Exception as e:
             traceback.print_exc()

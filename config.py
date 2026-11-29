@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+GEMINI_MODEL= os.getenv("GEMINI_MODEL")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 FIRECRAWL_API_KEY = os.getenv("FIRECRAWL_API_KEY")
 RESEND_API_KEY = os.getenv("RESEND_API_KEY")
@@ -18,7 +19,7 @@ TARGET_SITES = [
             "https://developers.googleblog.com/feeds/posts/default?alt=rss"
         ],
         "use_sitemap":False,
-        "enabled": True
+        "enabled": False
     },
     {
         "name": "Android Developers Blog",
