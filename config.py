@@ -1,9 +1,11 @@
 import os
+import json
 from dotenv import load_dotenv
 
 load_dotenv()
 
-GEMINI_MODEL= os.getenv("GEMINI_MODEL")
+raw_models= os.getenv("GEMINI_MODELS","[]")
+GEMINI_MODELS= json.loads(raw_models)
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 FIRECRAWL_API_KEY = os.getenv("FIRECRAWL_API_KEY")
 RESEND_API_KEY = os.getenv("RESEND_API_KEY")
