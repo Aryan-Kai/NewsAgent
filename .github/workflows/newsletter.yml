@@ -13,6 +13,7 @@ on:
   
 permissions:
   contents: write
+  pull-requests: write
 
 
 jobs:
@@ -41,16 +42,24 @@ jobs:
           GEMINI_MODELS: ${{secrets.GEMINI_MODELS}}
         run: python main.py
 
-      - name: Persist last_run.json
+      - name: Create tracker pull request
+        id: tracker_pr
+        uses: peter-evans/create-pull-request@v7
+        with:
+          add-paths: last_run.json
+          branch: automation/update-last-run
+          base: master
+          delete-branch: true
+          title: "Update newsletter tracker"
+          commit-message: "Update last_run.json"
+          body: |
+            Automated update of last_run.json
+            after successfull newsletter delivery.
+
+      - name: Automatically merge tracker PR
+        if: steps.tracker_pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ secrets.REPO_ADMIN_TOKEN}}
+          PR_NUMBER: ${{ steps.tracker_pr.outputs.pull-request-number}}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git add -f last_run.json
-
-          if git diff --cached --quiet; then
-            echo "No tracker changes."
-          else
-            git commit -m "Update newsletter tracker"
-            git push
-          fi
+          gh pr merge "$PR_NUMBER" --admin --squash --delete-branch
