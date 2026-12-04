@@ -40,5 +40,19 @@ TARGET_SITES = [
         ],
         "use_sitemap":False,
         "enabled": True
+    },
+    {
+        "name": "NVIDIA",
+        "url": "https://developer.nvidia.com/blog/",
+        "feed_urls":["https://developer.nvidia.com/blog/feed"],
+        "use_sitemap":False,
+        "enabled":True
+    },
+    {
+        "name": "LLvM",
+        "url": "https://blog.llvm.org/index.xml",
+        "feed_urls":["https://blog.llvm.org/index.xml"],
+        "use_sitemap":False,
+        "enabled":True
     }
 ]
